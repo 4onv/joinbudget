@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "joinbudget"
+version = "0.1.0"
+description = "Check CSV join sizes and monetary totals before merging"
+requires-python = ">=3.10"
+license = "MIT"
+readme = "README.md"
+dependencies = []
+
+[project.scripts]
+joinbudget = "joinbudget.cli:main"
+
+[tool.setuptools]
+packages = ["joinbudget"]
+
+[tool.ruff.lint]
+select = ["E4","E7","E9","F","I","B","UP"]

@@ -1,0 +1,3 @@
+include *.md
+include examples/orders.csv examples/suppliers.csv
+include tests/__init__.py
