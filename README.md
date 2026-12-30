@@ -30,6 +30,40 @@ A **left join** keeps every order and produces six rows totaling $490. An **inne
 
 5. Repeat the command with `--unique right --max-rows 4 --json`. Expect exit code 1 and two violations. That is the intended signal to pause the report.
 
+## When region belongs in the key
+
+Fictional supplier Blue Finch has one [office per region](examples/regional_suppliers.csv). Its two [orders](examples/regional_orders.csv) are $35 in the East and $65 in the West. Joining on supplier alone matches each order to both offices. The four rows total $200.
+
+```sh
+python -m joinbudget examples/regional_orders.csv examples/regional_suppliers.csv --key supplier --amount amount
+```
+
+```text
+left: rows=2  blank_rows=0  distinct_keys=1  duplicate_keys=1  unmatched_rows=0
+right: rows=2  blank_rows=0  distinct_keys=1  duplicate_keys=1  unmatched_rows=0
+many_to_many_keys: 1
+largest_key_pairs: 4
+rows: inner=4  left=4  right=4  full=4
+cents: input=10000  unmatched=0  repeated=10000  left=20000  inner=20000
+```
+
+If each order belongs to the office in its own region, repeat `--key` to match both fields. Now each order matches once, preserving the two rows and their $100 total.
+
+```sh
+python -m joinbudget examples/regional_orders.csv examples/regional_suppliers.csv --key supplier --key region --amount amount
+```
+
+```text
+left: rows=2  blank_rows=0  distinct_keys=2  duplicate_keys=0  unmatched_rows=0
+right: rows=2  blank_rows=0  distinct_keys=2  duplicate_keys=0  unmatched_rows=0
+many_to_many_keys: 0
+largest_key_pairs: 1
+rows: inner=2  left=2  right=2  full=2
+cents: input=10000  unmatched=0  repeated=0  left=10000  inner=10000
+```
+
+Use region only when it identifies the intended office in both files. A shipping region may differ from the region that manages the order.
+
 ## Use your own data
 
 Export each sheet as UTF-8 CSV with a single row of unique, nonempty column names. Put the transactions first and the lookup table second. Quote file names containing spaces. No configuration file or account is required.

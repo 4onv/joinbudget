@@ -1,3 +1,4 @@
 include *.md
 include examples/orders.csv examples/suppliers.csv
+include examples/regional_orders.csv examples/regional_suppliers.csv
 include tests/__init__.py
