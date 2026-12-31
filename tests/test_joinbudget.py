@@ -160,6 +160,26 @@ class Cases(unittest.TestCase):
             )
         self.assertIn(out.getvalue(), (ROOT / "README.md").read_text(encoding="utf8"))
 
+    def test_regional_join_example(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf8")
+        paths = ["examples/regional_orders.csv", "examples/regional_suppliers.csv"]
+        inputs = [str(ROOT / path) for path in paths]
+        for extra, rows, total, repeated in [
+            ([], 4, 20000, 10000),
+            (["--key", "region"], 2, 10000, 0),
+        ]:
+            with self.subTest(extra=extra), redirect_stdout(io.StringIO()) as out:
+                options = ["--key", "supplier", *extra, "--amount", "amount"]
+                self.assertEqual(main([*inputs, *options]), 0)
+                report = out.getvalue()
+                self.assertIn(f"rows: inner={rows}  left={rows}", report)
+                self.assertIn(
+                    f"cents: input=10000  unmatched=0  repeated={repeated}  left={total}  inner={total}",
+                    report,
+                )
+                command = " ".join(["python", "-m", "joinbudget", *paths, *options])
+                self.assertIn(f"{command}\n```\n\n```text\n{report}```", readme)
+
     def test_database_oracle(self):
         rng = random.Random(2026)
         for trial in range(150):
